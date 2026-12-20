@@ -1,7 +1,8 @@
-# CS-333 xv6 Project: Module 15 Work Division
+# CS-333 xv6 Project: Module 11 Work Division
 
-**&#32;Module 15: Pingpong and Pipe Sieve** | Group: 15 | Section: BSCS-14A | Instructor: Engr Taufique-ur-Rehman
+**Module 11: Configurable Time Quantum** | Group: 15 | Section: BSCS-14A | Instructor: Engr Taufique-ur-Rehman
 
+Working commit: `fa2ddcb` (latest xv6-riscv at setup). Replace it if the instructor names a different approved revision.
 
 |  Member  |  Name  | CMS ID |
 | -------- | ------ | ------ |
@@ -11,30 +12,34 @@
 
 ## 1. What the project is (short version)
 
-We modify or extend xv6-RISC-V, test it, and analyse the OS mechanism behind it. For Module 15 this is mostly **user-space programs** that use pipes, fork, exec, wait and close:
+Module 11 modifies the xv6 kernel scheduler, so it is mostly **kernel code** plus a small user command and test programs. The handout asks us to:
 
-- **pingpong**: parent and child exchange a byte over **two pipes** (one per direction). Each side prints when it receives the byte.
-- **Prime sieve**: a pipeline of processes that prints the primes up to 35. Each process keeps the first number it receives as a prime and passes on the numbers not divisible by it to the next process. Unused pipe ends must be closed and all children reaped.
+- **Implement:** add a `setquantum` system call that sets a bounded, system-wide time quantum, and apply it consistently whenever a timer interrupt pre-empts a process.
+- **Test and analyse:** compare the default quantum with a changed one on the same workload, and explain the effect on responsiveness and scheduling overhead.
+- **Starting point:** xv6 currently pre-empts the running process on every timer interrupt, so its quantum is one tick, hard-coded. Our change makes that N ticks, and the default of 1 must behave exactly as before.
 
 **Marks (20):** implementation 5, testing 3, analysis 5, report/demo 1, ethics 1, then individual viva 5 (practical 1, analytical 2, ethics/contribution 2). The viva is individual, so **every member must understand all of the code**, not just their own part.
 
 ## 2. Deliverables
 
-1. **ZIP** of the modified xv6 tree, test programs/scripts and README (build/run steps, commit ID, build environment). Run `make clean` first. Name: `CS333_Gp-<ID>_M15.zip`
-2. **PDF report** (3 to 5 pages plus appendices): problem, OS concept, design, changed files/functions, test results, analysis, limitations, references. Must include a results table, a trace or plot, and a **contribution table**. Name: `CS333_Gp-<ID>_M15.pdf`
-3. **Live demo and individual viva** in the final teaching week: CS14C Mon 28 Dec (2 to 5 pm), CS14A Wed 30 Dec (10 am to 1 pm), CS14B Wed 30 Dec (2 to 5 pm).
+1. **ZIP** of the modified xv6 tree, test programs/scripts and README (build/run steps, commit ID, build environment). Run `make clean` first. Name: `CS333_Gp-<ID>_M11.zip`
+2. **PDF report** (3 to 5 pages plus appendices): problem, OS concept, design, changed files/functions, test results, analysis, limitations, references. Must include a results table, a trace or plot, and a **contribution table**. Name: `CS333_Gp-<ID>_M11.pdf`
+3. **Live demo and individual viva** in the final teaching week: CS14C Mon 28 Dec (2 to 5 pm), CS14A Wed 30 Dec (10 am to 1 pm), CS14B Wed 30 Dec (2 to 5 pm). **Our section (BSCS-14A): Wed 30 Dec, 10 am to 1 pm.**
 4. **AI-use declaration and attribution** in the README and report (cite anything external; say plainly if AI helped, and make sure you can explain every line).
 
 Section, group ID, module number, names and CMS IDs go on the report and README.
 
 ## 3. Rough approach
 
-1. **Setup**: clone xv6-riscv, record the commit ID the instructor approves, get `make qemu` running (use WSL2 Ubuntu on Windows).
-2. **pingpong**: new file `user/pingpong.c`, add to `UPROGS` in the Makefile. Two pipes, `fork()`, close the unused ends in each process, `read`/`write` one byte, print PID plus "received ping" / "received pong", parent `wait()`s.
-3. **primes**: new file `user/primes.c`, add to `UPROGS`. Feed 2..35 into the first pipe, and each stage forks the next stage. Close unused descriptors early and make sure every process exits and is reaped at EOF.
-4. **Tests (at least 3 reproducible)**: normal run (order and exact prime list), boundary (e.g. 2 only, or 35 and a larger limit), invalid or failure handling (pipe/fork failure, bad arguments).
-5. **Analysis**: blocking reads, how EOF reaches a reader only when all write ends are closed, descriptor and process limits in xv6 (`NOFILE`, `NPROC`) and why a larger sieve eventually fails, and cleanup (zombies, leaked descriptors). Support it with a results table or trace. Repeat any quantitative experiment at least 3 times.
-6. **Report, README, packaging, demo rehearsal.**
+1. **Read the existing code first**: `kernel/start.c` (`timerinit` sets the timer interval), `kernel/trap.c` (`usertrap`, `kerneltrap` and `clockintr` handle the timer interrupt and call `yield()`), `kernel/proc.c` (`yield`, `sched`, `scheduler`). Check the names against your commit.
+2. **Agree the design and write it down**: units (ticks), default (1, so behaviour is unchanged), minimum and maximum, what `setquantum` returns, where the quantum variable lives, and when a process's tick count resets. A and B depend on this, so settle it on day one.
+3. **System call plumbing** (copy how `uptime` is wired): number in `kernel/syscall.h`, table entry in `kernel/syscall.c`, `sys_setquantum` in `kernel/sysproc.c`, stub in `user/usys.pl`, prototype in `user/user.h`. Reject values outside the bounds.
+4. **Pre-emption change**: add a per-process tick counter to `struct proc`. On each timer interrupt, increment it and call `yield()` only when it reaches the quantum. Reset it when the process is scheduled. Do this in both `usertrap` and `kerneltrap` so the quantum applies consistently.
+5. **User command and test programs**: `user/setquantum.c` plus workload programs, all added to `UPROGS` in the Makefile.
+6. **Tests (at least 3 reproducible)**: normal (default unchanged, a valid change takes effect), boundary (minimum and maximum), invalid input (0, negative, above the maximum are rejected and the quantum stays as it was). Record expected vs actual output.
+7. **Experiment**: run the same workload (for example several CPU-bound processes plus one that sleeps and wakes) at several quantum values using `make qemu CPUS=1`. Measure context-switch count, total completion time, and how long the sleeper waits to run after waking. Repeat each at least 3 times.
+8. **Analysis**: why a short quantum improves responsiveness but costs more context switches, why a long quantum does the opposite, tick granularity, and limitations (fixed hardware timer period, whole ticks only).
+9. **Report, README, packaging, demo rehearsal.**
 
 ## 4. Work division
 
@@ -42,11 +47,11 @@ Everyone gets a piece of implementation, testing, analysis and documentation, so
 
 |  | **Member A** | **Member B** | **Member C** |
 | --- | --- | --- | --- |
-| **Implementation** | Repo and environment setup, **pingpong** | **Prime sieve** (`primes.c`) | Test scripts / helper programs, sieve stress version for larger limits |
-| **Testing** | pingpong tests (order, repeated runs, failure paths) | Sieve tests (exact prime list, boundary values) | Larger-input and failure tests, collects expected vs actual output |
-| **Analysis** | Pipes, blocking, fork/wait, per-direction pipes | EOF behaviour, closing unused ends, process chain and cleanup | Descriptor and process limits, results table/trace, limitations |
-| **Documentation** | README (build/run, commit ID), report sections: Problem and OS concept, Design | Report sections: Changed files/functions, sieve design | Report assembly and formatting, results and analysis section, contribution table, AI-use declaration, references, final ZIP and PDF |
-| **Demo/viva prep** | Leads pingpong demo | Leads sieve demo | Leads test/analysis demo |
+| **Implementation** | `setquantum` system call (syscall number, `sysproc.c`, `usys.pl`, `user.h`), bounds checking, `user/setquantum.c` command | Per-process tick counter in `struct proc`, timer handling in `usertrap` and `kerneltrap`, context-switch counter | Workload programs (CPU-bound and sleeping), timing and measurement helpers, run scripts |
+| **Testing** | Invalid input (0, negative, above max), boundary values (min, max), return values | Default behaviour unchanged, quantum applied in both trap paths, counter resets | Same-workload comparison at several quantum values, 3 runs each |
+| **Analysis** | Syscall path and argument validation, why bounds are needed | Timer interrupt, pre-emption, `yield` and `sched`, tick granularity | Responsiveness vs overhead results, plot, limitations |
+| **Documentation** | README (build/run, commit ID), report sections: Problem, OS concept, syscall design | Report sections: scheduler design, changed files/functions | Report assembly, results table and plot, contribution table, AI-use declaration, references, final ZIP and PDF |
+| **Demo/viva prep** | Leads the syscall demo | Leads the pre-emption demo | Leads the experiment demo |
 
 **Rules for the team**
 
@@ -54,26 +59,26 @@ Everyone gets a piece of implementation, testing, analysis and documentation, so
 - Use one shared GitHub repo with one branch per member, merging into `main` only when it builds.
 - Log your real contributions in the table below as you go, since the report needs it and the viva checks it.
 
-## 5. Timeline (demos start Mon 28 Dec, so aim to finish by Sun 27 Dec)
+## 5. Timeline (demo is Wed 30 Dec, so aim to finish by Sun 27 Dec)
 
 | Dates | Goal | Owner |
 | --- | --- | --- |
-| Tue 15 to Thu 17 Dec | Confirm module and section, set up toolchain, `make qemu` works for all 3, shared repo, read xv6 book chapter 1 (pipes, fork, exec) | All (A leads) |
-| Fri 18 to Mon 21 Dec | pingpong and sieve working | A, B |
-| Mon 21 to Wed 23 Dec | Test programs/scripts, larger-input experiment, 3 runs each | C, with A and B |
-| Thu 24 to Fri 25 Dec | Analysis, results table, trace | All |
-| Sat 26 Dec | Report draft, README, contribution table, AI declaration | C leads |
+| Sun 20 to Mon 21 Dec | Everyone builds in WSL, read the code listed in the approach, agree the design decisions, create branches | All |
+| Mon 21 to Tue 22 Dec | Syscall plumbing, tick counter and trap changes, workload programs | A, B, C |
+| Wed 23 Dec | Integrate on `main`, basic tests pass | All (B leads) |
+| Thu 24 to Fri 25 Dec | Experiments at several quantum values, 3 runs each, results table and plot | C, with A and B |
+| Sat 26 Dec | Analysis, report draft, README, contribution table, AI declaration | C leads |
 | Sun 27 Dec | Clean build from scratch, `make clean`, package ZIP/PDF, full demo rehearsal, mock viva questions to each other | All |
 
 ## 6. Do this right now
 
-- [x] Confirm with the CR that your group's module is 15, and which section/demo slot you have.
-- [x] Check LMS or ask the instructor for the **approved xv6 commit ID**.
-- [ ] All 3 install: `sudo apt install git build-essential gdb-multiarch qemu-system-misc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu`
-- [ ] Member A clones `https://github.com/mit-pdos/xv6-riscv`, checks out the approved commit, creates a private shared repo and invites B and C.
-- [ ] Everyone runs `make qemu`, then exits with Ctrl-A then X
-- [ ] Everyone reads the xv6 book (https://github.com/mit-pdos/xv6-riscv-book) chapter 1 and the pipe section of chapter 6, and looks at `user/sh.c` to see how pipes are used.
-- [ ] Create a shared notes file for the AI-use declaration and attribution from day one.
+- [x] Confirm Module 11 is our module.
+- [ ] Confirm the instructor-approved xv6 commit (currently `fa2ddcb`).
+- [ ] Everyone can build and run `ls` in xv6 from a clone in the WSL home folder.
+- [ ] Create branches: `memberA-syscall`, `memberB-preempt`, `memberC-tests`.
+- [ ] Everyone reads `kernel/trap.c`, `kernel/proc.c` (`yield`, `sched`, `scheduler`) and `kernel/start.c` (`timerinit`), and traces how `uptime` goes from `user/usys.pl` to `kernel/syscall.c` to `kernel/sysproc.c`.
+- [ ] Agree the design decisions together: default, minimum, maximum, return value, where the counter lives.
+- [ ] Start a shared notes file for the AI-use declaration and attribution.
 
 ## 7. Contribution log
 
