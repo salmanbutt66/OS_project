@@ -110,3 +110,13 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+uint64
+sys_setquantum(void)
+{
+  int n;
+
+  argint(0, &n);
+  printk("setquantum called with %d\n", n);
+  return 0;
+}
