@@ -1,0 +1,147 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ qtest
+PASS boot/default
+PASS all 100 values
+PASS set min
+PASS read min
+PASS set max
+PASS read max
+PASS normal
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(0) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(101) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(5) returned 0
+PASS command status
+PASS command state
+PASS restore
+PASS read default
+qtest PASS
+$ qbench 1
+ROW 1 18 30 5 10036275 18 0
+$ qbench 5
+ROW 5 21 14 5 16974819 3 0
+$ qbench 10
+ROW 10 23 11 5 18523218 0 0
+$ qbench 20
+ROW 20 33 11 5 28722333 0 0
+$ qbench 50
+ROW 50 26 11 5 21744269 0 0
+$ qbench 100
+ROW 100 28 11 5 23165773 0 0
+$ qbench 1
+ROW 1 26 38 5 10072293 26 0
+$ qbench 5
+ROW 5 28 14 5 23756705 3 0
+$ qbench 10
+ROW 10 31 13 5 26416922 1 0
+$ qbench 20
+ROW 20 27 11 5 22953842 0 0
+$ qbench 50
+ROW 50 25 11 5 20271787 0 0
+$ qbench 100
+ROW 100 23 11 5 18410825 0 0
+$ qbench 1
+ROW 1 22 34 5 10041944 22 0
+$ qbench 5
+ROW 5 21 14 5 16932311 3 0
+$ qbench 10
+ROW 10 24 11 5 19267510 0 0
+$ qbench 20
+ROW 20 29 11 5 24814854 0 0
+$ qbench 50
+ROW 50 28 11 5 23323518 0 0
+$ qbench 100
+ROW 100 30 11 5 25877363 0 0
+$ qtest
+PASS boot/default
+PASS all 100 values
+PASS set min
+PASS read min
+PASS set max
+PASS read max
+PASS normal
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(0) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(101) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(5) returned 0
+PASS command status
+PASS command state
+PASS restore
+PASS read default
+qtest PASS
+$ 

@@ -1,20 +1,19 @@
 #include "kernel/types.h"
-#include "kernel/stat.h"
+#include "kernel/param.h"
 #include "user/user.h"
+#include "qticks.h"
 
 int
-main(int argc, char *argv[])
+main(int argc, char **argv)
 {
-  int n, r;
-
-  if (argc != 2) {
-    // TODO: print a usage message like "usage: setquantum <ticks>"
-    exit(1);
-  }
-
-  n = atoi(argv[1]);
-  r = setquantum(n);
+  int n = argc == 2 ? parse_ticks(argv[1]) : -1;
+  if (n < 0)
+    goto usage;
+  int r = setquantum(n);
   printf("setquantum(%d) returned %d\n", n, r);
-  // TODO: print the value you passed in and the value you got back
-  exit(0);
+  if (r == 0)
+    exit(0);
+usage:
+  fprintf(2, "usage: setquantum <ticks> (%d-%d)\n", MINQUANTUM, MAXQUANTUM);
+  exit(1);
 }

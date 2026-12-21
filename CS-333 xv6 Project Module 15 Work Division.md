@@ -1,14 +1,16 @@
 # CS-333 xv6 Project: Module 11 Work Division
 
-**Module 11: Configurable Time Quantum** | Group: 15 | Section: BSCS-14A | Instructor: Engr Taufique-ur-Rehman
+**Module 11: Configurable Time Quantum** | Group: Gp-A15 | Section: BSCS-14A | Instructor: Engr Taufique-ur-Rehman
+
+National University of Sciences & Technology (NUST) · SEECS · CS-333 Operating Systems (2+1) · Fall 2026
 
 Working commit: `fa2ddcb` (latest xv6-riscv at setup). Replace it if the instructor names a different approved revision.
 
 |  Member  |  Name  | CMS ID |
 | -------- | ------ | ------ |
-| Member A | Salman | 501307 |
-| Member B | Hina   |        |
-| Member C | Ayesha |        |
+| Member A | Muhammad Salman Butt | 501307 |
+| Member B | Hina Maryam | 502680 |
+| Member C | Ayesha Saddiqua | 515152 |
 
 ## 1. What the project is (short version)
 
@@ -22,8 +24,8 @@ Module 11 modifies the xv6 kernel scheduler, so it is mostly **kernel code** plu
 
 ## 2. Deliverables
 
-1. **ZIP** of the modified xv6 tree, test programs/scripts and README (build/run steps, commit ID, build environment). Run `make clean` first. Name: `CS333_Gp-<ID>_M11.zip`
-2. **PDF report** (3 to 5 pages plus appendices): problem, OS concept, design, changed files/functions, test results, analysis, limitations, references. Must include a results table, a trace or plot, and a **contribution table**. Name: `CS333_Gp-<ID>_M11.pdf`
+1. **ZIP** of the modified xv6 tree, test programs/scripts and README (build/run steps, commit ID, build environment). Run `make clean` first. Name: `CS333_Gp-A15_M11.zip`
+2. **PDF report** (3 to 5 pages plus appendices): problem, OS concept, design, changed files/functions, test results, analysis, limitations, references. Must include a results table, a trace or plot, and a **contribution table**. Name: `CS333_Gp-A15_M11.pdf`
 3. **Live demo and individual viva** in the final teaching week: CS14C Mon 28 Dec (2 to 5 pm), CS14A Wed 30 Dec (10 am to 1 pm), CS14B Wed 30 Dec (2 to 5 pm). **Our section (BSCS-14A): Wed 30 Dec, 10 am to 1 pm.**
 4. **AI-use declaration and attribution** in the README and report (cite anything external; say plainly if AI helped, and make sure you can explain every line).
 

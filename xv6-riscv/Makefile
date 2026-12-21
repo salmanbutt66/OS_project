@@ -152,6 +152,9 @@ UPROGS=\
 	$U/_dorphan\
 	$U/_sync\
 	$U/_setquantum\
+	$U/_qtest\
+	$U/_schedtest\
+	$U/_qbench\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

@@ -84,6 +84,7 @@ struct proc {
 
   // p->lock must be held when using these:
   enum procstate state; // Process state
+  uint64 wake_start;    // timestamp of wakeup, zero if none pending
   void *chan;           // If non-zero, sleeping on chan
   int killed;           // If non-zero, have been killed
   int xstate;           // Exit status to be returned to parent's wait
@@ -93,6 +94,13 @@ struct proc {
   struct proc *parent; // Parent process
 
   // these are private to the process, so p->lock need not be held.
+  // Scheduler updates these under p->lock before handing off to p.
+  // Only the running process reads its own totals with interrupts off.
+  uint64 wake_time;
+  uint64 wakes;
+  int used; // timer interrupts since dispatch
+  uint64 user_yields;
+  uint64 kernel_yields;
   uint64 kstack;               // Virtual address of kernel stack
   uint64 sz;                   // Size of process memory (bytes)
   pagetable_t pagetable;       // User page table

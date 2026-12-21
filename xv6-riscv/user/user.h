@@ -26,6 +26,8 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int setquantum(int);
+struct schedstat;
+int schedstat(struct schedstat *);
 
 // ulib.c
 int stat(const char *, struct stat *);

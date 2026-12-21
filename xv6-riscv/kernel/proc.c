@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "schedstat.h"
 
 struct cpu cpus[NCPU];
 
@@ -15,7 +16,56 @@ struct proc *initproc;
 int nextpid = 1;
 struct spinlock pid_lock;
 
-int quantum = 1;
+static int quantum = 1;
+static uint64 dispatches;
+
+// Independent scalars, neither publishes other memory.
+static int
+getquantum(void)
+{
+  return __atomic_load_n(&quantum, __ATOMIC_RELAXED);
+}
+
+int
+setquantum(int n)
+{
+  if (n < MINQUANTUM || n > MAXQUANTUM)
+    return -1;
+  __atomic_store_n(&quantum, n, __ATOMIC_RELAXED);
+  return 0;
+}
+
+uint64
+getschedstat(uint64 addr)
+{
+  struct proc *p = myproc();
+  push_off();
+  struct schedstat s = {
+    .dispatches = __atomic_load_n(&dispatches, __ATOMIC_RELAXED),
+    .wake_time = p->wake_time,
+    .wakes = p->wakes,
+    .user_yields = p->user_yields,
+    .kernel_yields = p->kernel_yields,
+    .quantum = getquantum(),
+    .used = p->used,
+  };
+  pop_off();
+  return copyout(p->pagetable, p->sz, addr, (char *)&s, sizeof s);
+}
+
+// Called with interrupts off. Only this CPU can run p until yield.
+void
+timertick(int user)
+{
+  struct proc *p = myproc();
+  if (p && ++p->used >= getquantum()) {
+    if (user)
+      p->user_yields++;
+    else
+      p->kernel_yields++;
+    yield();
+  }
+}
 
 extern void forkret(void);
 static void freeproc(struct proc *p);
@@ -126,6 +176,9 @@ allocproc(void)
 found:
   p->pid = allocpid();
   p->state = USED;
+  p->used = 0;
+  p->user_yields = p->kernel_yields = 0;
+  p->wake_start = p->wake_time = p->wakes = 0;
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -450,6 +503,13 @@ scheduler(void)
         // Switch to chosen process.  It is the process's job
         // to release its lock and then reacquire it
         // before jumping back to us.
+        if (p->wake_start) {
+          p->wake_time += r_time() - p->wake_start;
+          p->wakes++;
+          p->wake_start = 0;
+        }
+        p->used = 0;
+        __atomic_fetch_add(&dispatches, 1, __ATOMIC_RELAXED);
         p->state = RUNNING;
         c->proc = p;
         swtch(&c->context, &p->context);
@@ -589,6 +649,7 @@ wakeup(void *chan)
       // If this waiting process has gotten so far as to actually
       // go to sleep, also set it back to RUNNING.
       if (p->state == SLEEPING) {
+        p->wake_start = r_time();
         p->state = RUNNABLE;
       }
     }
@@ -613,6 +674,7 @@ kkill(int pid)
       p->killed = 1;
       if (p->state == SLEEPING) {
         // Wake process from sleep().
+        p->wake_start = r_time();
         p->state = RUNNABLE;
       }
       release(&p->lock);

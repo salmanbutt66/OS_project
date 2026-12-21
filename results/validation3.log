@@ -1,0 +1,64 @@
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ qtest
+PASS boot/default
+PASS all 100 values
+PASS set min
+PASS read min
+PASS set max
+PASS read max
+PASS normal
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(0) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(101) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(5) returned 0
+PASS command status
+PASS command state
+PASS restore
+PASS read default
+qtest PASS
+$ schedtest
+timer yields user=1 kernel=1
+slice and live change PASS
+schedtest PASS
+$ 

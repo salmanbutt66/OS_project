@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" font-family="sans-serif" fill="#152f46">
+<rect width="100%" height="100%" fill="white"/>
+<text x="30" y="30" font-size="19">Single CPU   /   Mean of three runs ± sample SD   /   Quantum in ticks</text>
+<text x="30" y="75" font-weight="bold">Dispatches</text>
+<path d="M30 255h420" stroke="#91a4b5"/>
+<rect x="45" y="125.26315789473685" width="40" height="129.73684210526315" fill="#16827d"/>
+<path d="M58 110.0h14m-7 0v30.526315789473685m-7 0h14" stroke="#132839"/>
+<text x="65" y="104.0" text-anchor="middle">34.00</text>
+<text x="65" y="276" text-anchor="middle">1</text>
+<rect x="115" y="201.57894736842104" width="40" height="53.421052631578945" fill="#16827d"/>
+<path d="M128 201.57894736842104h14m-7 0v0.0m-7 0h14" stroke="#132839"/>
+<text x="135" y="195.57894736842104" text-anchor="middle">14.00</text>
+<text x="135" y="276" text-anchor="middle">5</text>
+<rect x="185" y="210.48245614035088" width="40" height="44.51754385964912" fill="#16827d"/>
+<path d="M198 206.07636198074584h14m-7 0v8.812188319210078m-7 0h14" stroke="#132839"/>
+<text x="205" y="200.07636198074584" text-anchor="middle">11.67</text>
+<text x="205" y="276" text-anchor="middle">10</text>
+<rect x="255" y="213.0263157894737" width="40" height="41.973684210526315" fill="#16827d"/>
+<path d="M268 213.0263157894737h14m-7 0v0.0m-7 0h14" stroke="#132839"/>
+<text x="275" y="207.0263157894737" text-anchor="middle">11.00</text>
+<text x="275" y="276" text-anchor="middle">20</text>
+<rect x="325" y="213.0263157894737" width="40" height="41.973684210526315" fill="#16827d"/>
+<path d="M338 213.0263157894737h14m-7 0v0.0m-7 0h14" stroke="#132839"/>
+<text x="345" y="207.0263157894737" text-anchor="middle">11.00</text>
+<text x="345" y="276" text-anchor="middle">50</text>
+<rect x="395" y="213.0263157894737" width="40" height="41.973684210526315" fill="#16827d"/>
+<path d="M408 213.0263157894737h14m-7 0v0.0m-7 0h14" stroke="#132839"/>
+<text x="415" y="207.0263157894737" text-anchor="middle">11.00</text>
+<text x="415" y="276" text-anchor="middle">100</text>
+<text x="500" y="75" font-weight="bold">Dispatches / tick</text>
+<path d="M500 255h420" stroke="#91a4b5"/>
+<rect x="515" y="119.00263743200148" width="40" height="135.99736256799852" fill="#16827d"/>
+<path d="M528 110.0h14m-7 0v18.005274864002963m-7 0h14" stroke="#132839"/>
+<text x="535" y="104.0" text-anchor="middle">1.56</text>
+<text x="535" y="276" text-anchor="middle">1</text>
+<rect x="585" y="201.65240615474772" width="40" height="53.34759384525228" fill="#16827d"/>
+<path d="M598 193.2523386091545h14m-7 0v16.800135091186483m-7 0h14" stroke="#132839"/>
+<text x="605" y="187.2523386091545" text-anchor="middle">0.61</text>
+<text x="605" y="276" text-anchor="middle">5</text>
+<rect x="655" y="215.54366250186825" width="40" height="39.45633749813173" fill="#16827d"/>
+<path d="M668 212.92809264017723h14m-7 0v5.231139723382072m-7 0h14" stroke="#132839"/>
+<text x="675" y="206.92809264017723" text-anchor="middle">0.45</text>
+<text x="675" y="276" text-anchor="middle">10</text>
+<rect x="725" y="222.40798341881836" width="40" height="32.592016581181646" fill="#16827d"/>
+<path d="M738 219.14355049958735h14m-7 0v6.528865838462019m-7 0h14" stroke="#132839"/>
+<text x="745" y="213.14355049958735" text-anchor="middle">0.37</text>
+<text x="745" y="276" text-anchor="middle">20</text>
+<rect x="795" y="218.45396702952718" width="40" height="36.54603297047283" fill="#16827d"/>
+<path d="M808 216.36917005062767h14m-7 0v4.169593957799035m-7 0h14" stroke="#132839"/>
+<text x="815" y="210.36917005062767" text-anchor="middle">0.42</text>
+<text x="815" y="276" text-anchor="middle">50</text>
+<rect x="865" y="218.98209036659054" width="40" height="36.01790963340946" fill="#16827d"/>
+<path d="M878 213.8877830829413h14m-7 0v10.188614567298496m-7 0h14" stroke="#132839"/>
+<text x="885" y="207.8877830829413" text-anchor="middle">0.41</text>
+<text x="885" y="276" text-anchor="middle">100</text>
+<text x="30" y="330" font-weight="bold">Completion (ticks)</text>
+<path d="M30 510h420" stroke="#91a4b5"/>
+<rect x="45" y="412.51122863359126" width="40" height="97.48877136640871" fill="#16827d"/>
+<path d="M58 394.7859974760624h14m-7 0v35.45046231505771m-7 0h14" stroke="#132839"/>
+<text x="65" y="388.7859974760624" text-anchor="middle">22.00</text>
+<text x="65" y="531" text-anchor="middle">1</text>
+<rect x="115" y="406.60281824774836" width="40" height="103.39718175225165" fill="#16827d"/>
+<path d="M128 388.693901032315h14m-7 0v35.8178344308667m-7 0h14" stroke="#132839"/>
+<text x="135" y="382.693901032315" text-anchor="middle">23.33</text>
+<text x="135" y="531" text-anchor="middle">5</text>
+<rect x="185" y="394.78599747606245" width="40" height="115.21400252393757" fill="#16827d"/>
+<path d="M198 375.47037463442075h14m-7 0v38.63124568328339m-7 0h14" stroke="#132839"/>
+<text x="205" y="369.47037463442075" text-anchor="middle">26.00</text>
+<text x="205" y="531" text-anchor="middle">10</text>
+<rect x="255" y="378.5378689149943" width="40" height="131.4621310850057" fill="#16827d"/>
+<path d="M268 365.0h14m-7 0v27.075737829988572m-7 0h14" stroke="#132839"/>
+<text x="275" y="359.0" text-anchor="middle">29.67</text>
+<text x="275" y="531" text-anchor="middle">20</text>
+<rect x="325" y="393.30889487960167" width="40" height="116.6911051203983" fill="#16827d"/>
+<path d="M338 386.5399604221045h14m-7 0v13.537868914994286m-7 0h14" stroke="#132839"/>
+<text x="345" y="380.5399604221045" text-anchor="middle">26.33</text>
+<text x="345" y="531" text-anchor="middle">50</text>
+<rect x="395" y="390.3546896866802" width="40" height="119.64531031331978" fill="#16827d"/>
+<path d="M408 374.37738223469967h14m-7 0v31.954614903961104m-7 0h14" stroke="#132839"/>
+<text x="415" y="368.37738223469967" text-anchor="middle">27.00</text>
+<text x="415" y="531" text-anchor="middle">100</text>
+<text x="500" y="330" font-weight="bold">Wake delay (tick periods)</text>
+<path d="M500 510h420" stroke="#91a4b5"/>
+<rect x="515" y="458.7617233537386" width="40" height="51.23827664626138" fill="#16827d"/>
+<path d="M528 458.66298530404816h14m-7 0v0.19747609938086308m-7 0h14" stroke="#132839"/>
+<text x="535" y="452.66298530404816" text-anchor="middle">2.01</text>
+<text x="535" y="531" text-anchor="middle">1</text>
+<rect x="585" y="412.00512912635213" width="40" height="97.99487087364784" fill="#16827d"/>
+<path d="M598 391.9799589011023h14m-7 0v40.050340450499675m-7 0h14" stroke="#132839"/>
+<text x="605" y="385.9799589011023" text-anchor="middle">3.84</text>
+<text x="605" y="531" text-anchor="middle">5</text>
+<rect x="655" y="400.8844621442473" width="40" height="109.11553785575265" fill="#16827d"/>
+<path d="M668 378.6637916332523h14m-7 0v44.44134102199007m-7 0h14" stroke="#132839"/>
+<text x="675" y="372.6637916332523" text-anchor="middle">4.28</text>
+<text x="675" y="531" text-anchor="middle">10</text>
+<rect x="725" y="380.0098855747723" width="40" height="129.99011442522774" fill="#16827d"/>
+<path d="M738 365.00000000000006h14m-7 0v30.019771149544486m-7 0h14" stroke="#132839"/>
+<text x="745" y="359.00000000000006" text-anchor="middle">5.10</text>
+<text x="745" y="531" text-anchor="middle">20</text>
+<rect x="795" y="398.96085185681534" width="40" height="111.03914814318469" fill="#16827d"/>
+<path d="M808 391.18002217126167h14m-7 0v15.561659371107293m-7 0h14" stroke="#132839"/>
+<text x="815" y="385.18002217126167" text-anchor="middle">4.36</text>
+<text x="815" y="531" text-anchor="middle">50</text>
+<rect x="865" y="395.36762776684765" width="40" height="114.63237223315234" fill="#16827d"/>
+<path d="M878 376.09837608073605h14m-7 0v38.53850337222324m-7 0h14" stroke="#132839"/>
+<text x="885" y="370.09837608073605" text-anchor="middle">4.50</text>
+<text x="885" y="531" text-anchor="middle">100</text>
+</svg>

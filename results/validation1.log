@@ -1,0 +1,91 @@
+
+xv6 kernel is booting
+
+init: starting sh
+$ ls
+.              1 1 1024
+..             1 1 1024
+README         2 2 2441
+cat            2 3 36888
+echo           2 4 35752
+forktest       2 5 17536
+grep           2 6 40336
+init           2 7 36200
+kill           2 8 35688
+ln             2 9 35472
+ls             2 10 39024
+mkdir          2 11 35728
+rm             2 12 35712
+sh             2 13 58720
+stressfs       2 14 36600
+usertests      2 15 205216
+grind          2 16 52160
+wc             2 17 37880
+zombie         2 18 35080
+logstress      2 19 37664
+forphan        2 20 36480
+dorphan        2 21 35928
+sync           2 22 35152
+setquantum     2 23 36280
+qtest          2 24 40240
+schedtest      2 25 45400
+qbench         2 26 40768
+console        3 27 0
+$ qtest
+PASS boot/default
+PASS all 100 values
+PASS set min
+PASS read min
+PASS set max
+PASS read max
+PASS normal
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+PASS reject invalid
+PASS preserve 7
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(0) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(101) returned -1
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+usage: setquantum <ticks> (1-100)
+PASS command status
+PASS command state
+setquantum(5) returned 0
+PASS command status
+PASS command state
+PASS restore
+PASS read default
+qtest PASS
+$ schedtest
+timer yields user=1 kernel=1
+slice and live change PASS
+schedtest PASS
+$ 

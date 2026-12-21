@@ -117,6 +117,13 @@ sys_setquantum(void)
   int n;
 
   argint(0, &n);
-  printk("setquantum called with %d\n", n);
-  return 0;
+  return setquantum(n);
+}
+
+uint64
+sys_schedstat(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return getschedstat(addr);
 }

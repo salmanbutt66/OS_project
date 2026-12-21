@@ -1,0 +1,12 @@
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ migrate
+pid 3 hart 2 -> 1 used 2 -> 0
+pid 3 hart 1 -> 0 used 2 -> 0
+pid 3 hart 2 -> 1 used 2 -> 0
+migration PASS
+$ 
