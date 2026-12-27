@@ -1,4 +1,5 @@
 """Independent checks of the recorded evidence. Run with python3 verify.py."""
+import argparse
 import csv
 import math
 import re
@@ -68,10 +69,10 @@ def check_data():
     print('PASS 18 transcript rows, raw ratios, 72 summary cells and 24 SVG bars')
     return values
 
-def check_pdf(values):
+def check_pdf(values, path):
     # Inspect text and rectangle operators in the Cairo-generated PDF.
     streams = []
-    for chunk in re.findall(rb'stream\n(.*?)\nendstream',Path('CS333_Gp-A15_M11.pdf').read_bytes(),re.S):
+    for chunk in re.findall(rb'stream\n(.*?)\nendstream',path.read_bytes(),re.S):
         try:
             streams.append(zlib.decompress(chunk).decode('latin1'))
         except zlib.error:
@@ -95,5 +96,14 @@ def check_pdf(values):
     print('PASS four PDF pages, 24 table pairs and 12 bar widths')
 
 if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--pdf', nargs='?', type=Path, metavar='FILE',
+                        const=Path('CS333_Gp-A15_M11.pdf'),
+                        help='also check the original Cairo report layout')
+    args = parser.parse_args()
+    if args.pdf and not args.pdf.is_file():
+        parser.error(f'PDF file not found: {args.pdf}')
     check_tests()
-    check_pdf(check_data())
+    values = check_data()
+    if args.pdf:
+        check_pdf(values, args.pdf)

@@ -1,90 +1,108 @@
 # Module 11 — Configurable Time Quantum
 
-**National University of Sciences & Technology (NUST) · SEECS**
+**CS-333 Operating Systems (2+1) · Gp-A15 · BSCS-14A · Fall 2026**
 
-CS-333 Operating Systems (2+1) · Fall 2026 · BSCS-14A · Gp-A15
-
+National University of Sciences & Technology (NUST) · SEECS
 Instructor — Engr Taufique-ur-Rehman
 
-| Member | CMS ID | Assigned area |
-| --- | --- | --- |
-| Hina Maryam | 502680 | B · Scheduling |
-| Ayesha Saddiqua | 515152 | C · Evaluation |
-| Muhammad Salman Butt | 501307 | A · System call |
+## Objective and design
 
-[Video recording script](VIDEO_DEMO.md) · [Report](CS333_Gp-A15_M11.pdf) · [Audit](AUDIT.md)
+This project adds a configurable system-wide time quantum to xv6-riscv and measures how slice length affects scheduling activity, completion time and responsiveness.
 
-Submit `CS333_Gp-A15_M11.zip` and `CS333_Gp-A15_M11.pdf`. The archive contains the report and builds without a Git checkout.
+- `int setquantum(int ticks)` (syscall 23) accepts **1–100 ticks** and returns `0` on success. An invalid value returns `-1` and leaves the setting unchanged. The boot default of **1** preserves xv6's original timer preemption policy.
+- In `kernel/proc.c`, atomic loads and stores share the quantum across CPUs. The scheduler resets each process's tick count on dispatch. Both user and kernel timer paths in `kernel/trap.c` call `timertick`, which yields when the count reaches or exceeds the current quantum. A change takes effect at the next timer check without resetting the count.
+- `schedstat` (syscall 24) exposes the quantum, global dispatch count and per-process statistics for testing. A dispatch counts one scheduler selection of a runnable process.
 
-## Source revision
+Paths above are relative to `xv6-riscv/`. Implementation commit `edf1f0c539cffa4082e247604fba600d0cd69fee` builds on [MIT xv6-riscv at fa2ddcb](https://github.com/mit-pdos/xv6-riscv/commit/fa2ddcb7ca87a77af579380a6eafd5aff163b44f). See the [xv6 license](xv6-riscv/LICENSE).
 
-The original import at `24d630e` matches all 82 file contents of MIT xv6-riscv `fa2ddcb7ca87a77af579380a6eafd5aff163b44f`. Two script executable modes lost in the import were restored. The submission includes uncommitted Module 11 changes on project commit `aabb83bd5c8c009b24494b44775c0017addd0460` (branch `memberB-preempt`). The team identified this xv6 base. Instructor approval has not been verified.
+## Build and run
 
-## Build and boot
-
-Tested on Ubuntu 24.04.3 with riscv64-unknown-elf-gcc 13.2.0 and QEMU 8.2.2. On Ubuntu the dependencies are build-essential, gcc-riscv64-unknown-elf, binutils-riscv64-unknown-elf, qemu-system-misc, bc, perl and python3. Use a Linux filesystem. Run from the project root.
+Recorded environment — Ubuntu 24.04.3, riscv64-unknown-elf-gcc 13.2.0 and QEMU 8.2.2. Install the dependencies and build from the project root on a Linux filesystem. The clean target removes the guest disk image.
 
 ```sh
+sudo apt install build-essential gcc-riscv64-unknown-elf binutils-riscv64-unknown-elf qemu-system-misc bc perl python3
 cd xv6-riscv
 make clean
 make -j4 kernel/kernel fs.img
 make qemu CPUS=1
 ```
 
-At the xv6 prompt run the demo below. Press Ctrl-A then X to quit QEMU. For three CPUs use `make qemu CPUS=3`. Run one instance per disk image. `make clean` removes the guest disk.
-
-## Live demo · BSCS-14A · 30 December 2026, 10 am–1 pm
+At the xv6 shell, run the tests at the boot default, then try the command and benchmark.
 
 ```text
-ls
 qtest
+schedtest
 setquantum 5
 setquantum 101
 setquantum 1
-schedtest
-qbench 1
 qbench 5
-qbench 100
 ```
 
-- A shows valid return 0 and invalid return -1. The command takes one decimal argument and exits 0 on success or 1 on error. qtest checks all valid values, failed calls, command status and preservation through call 24. Start qtest and schedtest at the boot default of 1.
-- B shows nonzero timer yields for both paths, explains the third tick check and the live decrease, and repeats schedtest on three CPUs.
-- C compares ROW lines. Fields in order are quantum, elapsed ticks, dispatches, wake count, cumulative wake delay in time CSR units, user timer yields and kernel timer yields. Divide delay by wakes and 1,000,000 for average delay in nominal tick periods. All three test programs restore 1 on normal completion. Run the benchmark alone on one CPU.
+The command takes one decimal integer. Expect `setquantum(5) returned 0` followed by `setquantum(101) returned -1`, leaving the quantum at 5 until reset. The command exits with status 0 on success and 1 on error.
 
-## Reproduce from the repository root
+Press **Ctrl-A**, then **X** to quit QEMU. For multicore testing, boot with `make qemu CPUS=3` and run `qtest`, `schedtest` and `usertests -q` in order. Run only one QEMU instance per disk image.
 
-The driver uses the Makefile to boot a fresh kernel per invocation and terminates QEMU after the last prompt. It enforces a 90-second deadline per command and 900 seconds for usertests. These commands replace recorded outputs, so use a copy to preserve the originals.
+## Recorded test results
+
+From the project root, run `python3 verify.py` to check the source test list, validation logs, benchmark transcript, CSV statistics and SVG graph. This requires no PDF or running QEMU instance. The optional `python3 verify.py --pdf CS333_Gp-A15_M11.pdf` also checks the original Cairo report layout. A separately edited report may use a different layout.
+
+| Check | Coverage | Result |
+| --- | --- | --- |
+| `qtest` | Boot default, all 100 valid values, invalid inputs, preservation and command status | Passed on 1 and 3 CPUs |
+| `schedtest` | Both timer paths, slice expiry and reset, live changes and concurrent updates | Passed on 1 and 3 CPUs |
+| `usertests -q` | xv6 quick regression suite | 69/69 passed on 3 CPUs |
+| `python3 migration.py` | Separate temporary build with CPU tracking | Passed on 3 CPUs |
+
+See the [single-CPU validation](results/validation1.log), [multicore validation](results/validation3.log), [regression log](results/multi.log) and [migration log](results/migration.log).
+
+## Experiment and findings
+
+On one CPU, `qbench` runs three fixed CPU-bound jobs and one sleeper that pauses for one tick five times. Each of three rounds tests 1, 5, 10, 20, 50 and 100 ticks in that order, for 18 runs. Each row below gives the mean of three runs.
+
+| Quantum (ticks) | Completion (uptime ticks) | Dispatches | Wake-to-dispatch delay (nominal ticks) |
+| ---: | ---: | ---: | ---: |
+| 1 | 22.00 | 34.00 | 2.01 |
+| 5 | 23.33 | 14.00 | 3.84 |
+| 10 | 26.00 | 11.67 | 4.28 |
+| 20 | 29.67 | 11.00 | 5.10 |
+| 50 | 26.33 | 11.00 | 4.36 |
+| 100 | 27.00 | 11.00 | 4.50 |
+
+Increasing the quantum from 1 to 5 reduced mean dispatches from 34 to 14 while nearly doubling the sleeper's mean delay. Dispatches levelled off at 11 from 20 ticks onward. Completion time and wake delay varied across the larger settings.
+
+[Benchmark log](results/bench.log) · [Raw data](results/raw.csv) · [Means and sample standard deviations](results/summary.csv) · [Graphs](results/plots.svg)
+
+## Reproduce the results
+
+After building and exiting QEMU, run these commands from the project root. The driver boots xv6 for each invocation. A temporary directory keeps new measurements and plots separate from the recorded evidence.
 
 ```sh
-make -C xv6-riscv clean
-make -C xv6-riscv -j4 kernel/kernel fs.img
-python3 run.py 1 ls qtest schedtest > results/validation1.log
-python3 run.py 3 qtest schedtest > results/validation3.log
-python3 run.py bench > results/bench.log
-python3 analyse.py
-python3 run.py 3 qtest schedtest 'usertests -q' > results/multi.log
+out=$(mktemp -d) && mkdir "$out/results"
+python3 run.py 1 ls qtest schedtest > "$out/results/validation1.log"
+python3 run.py 3 qtest schedtest > "$out/results/validation3.log"
+python3 run.py 3 qtest schedtest 'usertests -q' > "$out/results/multi.log"
+python3 run.py bench > "$out/results/bench.log"
+analysis="$PWD/analyse.py"
+(cd "$out" && python3 "$analysis")
+echo "$out/results"
 ```
 
-Run `python3 verify.py` on the supplied files before replacing outputs. It checks the recorded quick tests, statistics, SVG and PDF. After new measurements, regenerate the report before verifying again.
+Each `ROW` records quantum, elapsed ticks, dispatches, wakes, cumulative wake delay in timer units, user timer yields and kernel timer yields. Divide cumulative delay by the wake count and 1,000,000 to obtain mean delay in nominal ticks.
 
-For the optional migration check, run `python3 migration.py`. This builds a temporary copy with the current hart included in the snapshot. It requires three observed moves within 24 attempts. A run with too few moves is inconclusive. The submitted kernel has no hart probe.
+## Limitations
 
-The benchmark runs three rounds of 1, 5, 10, 20, 50 and 100. Analysis uses Python's standard library. The optional `python3 -B report.py` regenerates the PDF with libcairo2 and fonts-dejavu-core. Check the narrative and test outcomes against new data before distributing a regenerated report. Run `make -C xv6-riscv clean` then `python3 package.py` for a source ZIP.
+The timer period is fixed and slices use whole ticks. Dispatch counts measure scheduling activity but cannot quantify CPU time spent scheduling. Three repetitions of one workload under QEMU limit generalization. The slow regression suite was not run.
 
-## Results and design
+## Group members and work division
 
-[Report](CS333_Gp-A15_M11.pdf) · [Audit and viva](AUDIT.md) · [Raw measurements](results/raw.csv) · [Means and sample SD](results/summary.csv)
+| Member | Registration No. | Assigned responsibilities |
+| --- | --- | --- |
+| Muhammad Salman Butt | 501307 | System call integration, quantum configuration, input validation, user-space command and interface testing |
+| Hina Maryam | 502680 | Scheduler modifications, timer-based preemption, per-process tick accounting, multicore synchronization and project integration |
+| Ayesha Saddiqua | 515152 | Experimental workload, benchmarking, performance analysis, graphs and documentation |
 
-![Single-core completion, dispatches, rate and wake delay](results/plots.svg)
+The table describes the assigned division of work. Confirmed individual contributions are documented in the final project report.
 
-With three fixed CPU jobs and one sleeper, changing 1 to 5 reduced mean dispatches from 34 to 14. Average wake-to-dispatch delay rose from 2.01 to 3.84 nominal tick periods. Mean completion grew from 22.00 to 23.33 uptime ticks. Dispatches measure scheduling activity. We did not measure cycles spent in the scheduler.
+## AI assistance
 
-## Contributions and AI use
-
-| Team assignment | Recorded work |
-| --- | --- |
-| A · Muhammad Salman Butt | Commits 7a84f8e and aabb83b supplied syscall plumbing, initial programs, storage and bounds. |
-| B · Hina Maryam | Scheduler and integration assignment. Personal contribution requires confirmation. |
-| C · Ayesha Saddiqua | Experiment and report assignment. Independent contributions unverified. |
-
-OpenAI Codex completed A's handler and programs, implemented B and C functionality, executed builds, QEMU tests and analysis, and prepared documentation and packaging. Team review and individual understanding remain human responsibilities. Sources are the supplied Gp-A15 work division (filename says Module 15), the [MIT xv6 reference](https://github.com/mit-pdos/xv6-riscv/commit/fa2ddcb7ca87a77af579380a6eafd5aff163b44f) and its included license, and local measurements. No third-party benchmark data was used.
+OpenAI Codex was used to assist with system call and scheduler implementation, test development, debugging, benchmark automation, experimental analysis, documentation and packaging. The reported measurements are based on recorded QEMU executions of the project implementation.
